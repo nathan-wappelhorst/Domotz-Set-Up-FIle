@@ -44,7 +44,7 @@ network:
     $ETH2:
       dhcp4: false
       addresses:
-        - 192.168.137.20/24
+        - 192.168.51.250/24
       link-local: []
 EOF
 
