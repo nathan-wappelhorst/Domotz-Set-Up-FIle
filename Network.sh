@@ -30,6 +30,21 @@ ETH2="${adapters[1]}"
 echo "First adapter (DHCP):  $ETH1"
 echo "Second adapter (Static, no gateway/DNS): $ETH2"
 
+# Prompt for NIC 2 IP address
+while true; do
+    read -rp "Enter the static IP address for $ETH2 (e.g. 192.168.137.20): " STATIC_IP
+
+    if [[ "$STATIC_IP" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] && \
+       awk -F. '{
+           for (i=1; i<=4; i++)
+               if ($i < 0 || $i > 255) exit 1
+       }' <<< "$STATIC_IP"; then
+        break
+    else
+        echo "Invalid IP address. Please enter a valid IPv4 address."
+    fi
+done
+
 NETPLAN_FILE="/etc/netplan/99-custom-config.yaml"
 
 echo "Writing Netplan configuration to $NETPLAN_FILE..."
@@ -44,7 +59,7 @@ network:
     $ETH2:
       dhcp4: false
       addresses:
-        - 192.168.51.250/24
+        - ${STATIC_IP}/24
       link-local: []
 EOF
 
@@ -52,3 +67,4 @@ echo "Applying Netplan configuration..."
 netplan apply
 
 echo "Done."
+echo "$ETH2 is configured with static IP: $STATIC_IP/24"
