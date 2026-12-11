@@ -1,5 +1,3 @@
-#!/bin/bash
-
 set -e
 
 # Must run as root
